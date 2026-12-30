@@ -23,13 +23,13 @@ os.rename(os.path.join(out, 'ZA Recomp'), root)
 
 
 def exports(path):
-    pe = pefile.PE(path, fast_load=True)
+    pe = pefile.PE(data=open(path, 'rb').read(), fast_load=True)
     pe.parse_data_directories([pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_EXPORT']])
     return {s.name for s in pe.DIRECTORY_ENTRY_EXPORT.symbols if s.name}
 
 
 def imports(path):
-    pe = pefile.PE(path, fast_load=True)
+    pe = pefile.PE(data=open(path, 'rb').read(), fast_load=True)
     pe.parse_data_directories([pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_IMPORT']])
     return {e.dll.decode().lower(): {i.name for i in e.imports if i.name} for e in pe.DIRECTORY_ENTRY_IMPORT}
 
