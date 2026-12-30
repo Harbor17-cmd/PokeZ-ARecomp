@@ -332,7 +332,7 @@ static void load_fonts(void) {
         load_one_checked(bundled, &fonts[F_STD], true);
     if (!fonts[F_STD].addr)  // (only a broken install: the app ships DejaVu Sans)
         FATAL("no font for the game's text: import the Switch fonts in Settings (Game font), or reinstall %s\n",
-              g_game_is_la ? "LAS Recomp" : "ZA Recomp");
+              g_game_is_la ? "LAS Recomp" : "Kiloude");
     static const char *const type_names[N_FONT_TYPES] = {"Standard", "ChineseSimple", "ChineseSimpleExt",
                                                          "ChineseTraditional", "Korean", "NintendoExt"};
     for (int t = 1; t < N_FONT_TYPES; t++)  // (font_for: a type without its own font serves Standard's)

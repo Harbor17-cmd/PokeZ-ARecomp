@@ -1,0 +1,69 @@
+# Kiloude's own recomp for Windows: builds lasrecomp.exe from this branch and puts it into ZA Recomp 0.1.30's release
+# (the version Kiloude was made and tested on), so every helper, DLL and the compiler stay the ones that are known to
+# work. Result: an artifact, nothing is published.
+name: Kiloude recomp (Windows)
+on:
+  workflow_dispatch:
+  push:
+    branches: ['kiloude-0.1.30']
+permissions:
+  contents: read
+concurrency:
+  group: kiloude-windows-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BASE_ZIP: https://github.com/Hexveil404/PokeZ-ARecomp/releases/download/v0.1.30/ZA-Recomp-windows.zip
+  BASE_SHA: caa65b161f3d3d8c78cfa490e901aab8d97088a27583267cd6a4cc7767eec011
+  BASE_GAMELIB: cdf15ceeeb81fa2d
+  MK: B=build/za-dist RELEASE=1 GENARCH=-march=x86-64-v3
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: LF line endings (the game code's id is made from the sources)
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: make git python tar xz diffutils
+          pacboy: clang:p lld:p binutils:p python:p sdl3:p vulkan-devel:p shaderc:p spirv-tools:p pkgconf:p nasm:p
+            vulkan-memory-allocator:p
+      - name: Players keep the game they compiled (same id as 0.1.30)
+        run: |
+          id=$(make -s gamelib-id $MK GENOPT="-O1 -DGUEST_VOLATILE")
+          echo "game code id: $id"
+          test "$id" = "$BASE_GAMELIB"
+      - name: FFmpeg (LGPL) cache
+        uses: actions/cache@v4
+        with:
+          path: build/deps-win
+          key: deps-win-${{ hashFiles('tools/build_deps_windows.sh') }}
+      - name: FFmpeg (LGPL)
+        run: bash tools/build_deps_windows.sh
+      - name: The program
+        run: |
+          make -j"$(nproc)" $MK DEPS="$PWD/build/deps-win" GENOPT="-O1 -DGUEST_VOLATILE" build/za-dist/lasrecomp.exe
+          ! nm build/za-dist/lasrecomp.exe | grep -q ' f_70'  # (no game code inside)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Package
+        shell: pwsh
+        run: |
+          curl.exe -fsSL --retry 5 -o base.zip $env:BASE_ZIP
+          if ((Get-FileHash base.zip -Algorithm SHA256).Hash -ne $env:BASE_SHA) { throw "the 0.1.30 zip is not the expected file" }
+          python -m pip install -q pefile==2024.8.26
+          python tools/za/kiloude_pack.py base.zip build/za-dist out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kiloude-Recomp-windows
+          path: out/Kiloude-Recomp-windows.zip
+          compression-level: 0
+          if-no-files-found: error

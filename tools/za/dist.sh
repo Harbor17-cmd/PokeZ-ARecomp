@@ -1,5 +1,5 @@
 #!/bin/bash
-# ZA Recomp release for Windows: build/dist-za/ZA Recomp/ (ZIP=1: + ZA-Recomp-windows.zip). No game code or game files:
+# ZA Recomp release for Windows: build/dist-za/Kiloude Recomp/ (ZIP=1: + Kiloude-Recomp-windows.zip). No game code or game files:
 # the start screen reads the player's own .xci / .nsp with their prod.keys (zaimport/) and recompiles the game on their
 # machine (lasgen/ = tools/gen.py frozen by PyInstaller, zig/ = the compiler, gamelib-src/ = the headers it includes).
 # Run from Git Bash with MSYS2 (UCRT64) installed, Python 3.12 (py launcher) and the .NET 8 SDK. Downloads once: zig
@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 export PATH="/c/msys64/ucrt64/bin:/c/msys64/usr/bin:$PATH"
 GENOPT="-O1 -DGUEST_VOLATILE" GENARCH=-march=x86-64-v3  # (the game code's flags: part of the library id)
-B=build/za-dist D="build/dist-za/ZA Recomp"
+B=build/za-dist D="build/dist-za/Kiloude Recomp"
 
 # 1. the compiler (Windows' curl: MSYS2's one rejects TLS-inspecting proxies' certificates)
 ZIP_ZIG=build/zig-dl/zig-x86_64-windows-0.17.0.zip
@@ -130,6 +130,6 @@ print(f'program-files.txt: {len(rows)} files')
 EOF
 du -sh "$D"
 if [ "${ZIP:-0}" = 1 ]; then
-    (cd build/dist-za && /c/Windows/System32/tar.exe -a -cf ZA-Recomp-windows.zip "ZA Recomp")
-    ls -la build/dist-za/ZA-Recomp-windows.zip
+    (cd build/dist-za && /c/Windows/System32/tar.exe -a -cf Kiloude-Recomp-windows.zip "Kiloude Recomp")
+    ls -la build/dist-za/Kiloude-Recomp-windows.zip
 fi

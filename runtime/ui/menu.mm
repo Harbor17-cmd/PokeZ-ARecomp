@@ -407,7 +407,7 @@ static void style_init(void) {
     s.WindowPadding = ImVec2(28, 24); s.FramePadding = ImVec2(14, 8); s.ItemSpacing = ImVec2(14, 12);
     s.WindowBorderSize = 1; s.PopupBorderSize = 1; s.ScrollbarSize = 16; s.TabBarBorderSize = 1;
     ImVec4 *c = s.Colors;
-    ImVec4 gold(0.95f, 0.71f, 0.27f, 1), gold_dim(0.62f, 0.47f, 0.18f, 1), glass(1, 1, 1, 0.07f), glass_hi(1, 1, 1, 0.13f);
+    ImVec4 gold(1.0f, 0.745f, 0.118f, 1), gold_dim(0.62f, 0.47f, 0.18f, 1), glass(1, 1, 1, 0.07f), glass_hi(1, 1, 1, 0.13f);
     c[ImGuiCol_WindowBg] = ImVec4(0.03f, 0.07f, 0.12f, 0.95f);
     c[ImGuiCol_ChildBg] = ImVec4(0.05f, 0.10f, 0.16f, 0.80f);
     c[ImGuiCol_PopupBg] = ImVec4(0.04f, 0.09f, 0.15f, 0.98f);
@@ -416,16 +416,16 @@ static void style_init(void) {
     c[ImGuiCol_TextDisabled] = ImVec4(0.62f, 0.70f, 0.76f, 1);
     c[ImGuiCol_FrameBg] = glass;
     c[ImGuiCol_FrameBgHovered] = glass_hi;
-    c[ImGuiCol_FrameBgActive] = ImVec4(0.95f, 0.71f, 0.27f, 0.25f);
+    c[ImGuiCol_FrameBgActive] = ImVec4(1.0f, 0.745f, 0.118f, 0.25f);
     c[ImGuiCol_Button] = glass;
-    c[ImGuiCol_ButtonHovered] = ImVec4(0.95f, 0.71f, 0.27f, 0.30f);
-    c[ImGuiCol_ButtonActive] = ImVec4(0.95f, 0.71f, 0.27f, 0.50f);
+    c[ImGuiCol_ButtonHovered] = ImVec4(1.0f, 0.745f, 0.118f, 0.30f);
+    c[ImGuiCol_ButtonActive] = ImVec4(1.0f, 0.745f, 0.118f, 0.50f);
     c[ImGuiCol_Header] = glass_hi;
-    c[ImGuiCol_HeaderHovered] = ImVec4(0.95f, 0.71f, 0.27f, 0.22f);
-    c[ImGuiCol_HeaderActive] = ImVec4(0.95f, 0.71f, 0.27f, 0.38f);
+    c[ImGuiCol_HeaderHovered] = ImVec4(1.0f, 0.745f, 0.118f, 0.22f);
+    c[ImGuiCol_HeaderActive] = ImVec4(1.0f, 0.745f, 0.118f, 0.38f);
     c[ImGuiCol_Tab] = ImVec4(1, 1, 1, 0.04f);
     c[ImGuiCol_TabHovered] = ImVec4(1, 1, 1, 0.12f);
-    c[ImGuiCol_TabSelected] = ImVec4(0.95f, 0.71f, 0.27f, 0.20f);
+    c[ImGuiCol_TabSelected] = ImVec4(1.0f, 0.745f, 0.118f, 0.20f);
     c[ImGuiCol_TabSelectedOverline] = gold;
     c[ImGuiCol_TabDimmed] = c[ImGuiCol_Tab];
     c[ImGuiCol_TabDimmedSelected] = c[ImGuiCol_TabSelected];
@@ -646,7 +646,7 @@ static void tab_display(bool in_game) {
                 if (g_settings.full_detail && !was) launcher_maxlod_kick();
                 int st = g_settings.full_detail ? launcher_maxlod_state() : 0;
                 if (st == 1)
-                    ImGui::TextColored(ImVec4(0.95f, 0.71f, 0.27f, 1), "%s",
+                    ImGui::TextColored(ImVec4(1.0f, 0.745f, 0.118f, 1), "%s",
                                        TR("Preparing the full-detail models...", "Preparando os modelos detalhados..."));
                 else if (st == 2 && in_game && !g_maxlod_on)
                     ImGui::TextDisabled("%s", TR("Ready: applies from the next start.", "Pronto: vale a partir da próxima abertura."));
@@ -671,11 +671,11 @@ static void tab_display(bool in_game) {
                 if (g_settings.draw_dist != was) launcher_drawdist_kick();
                 int st = launcher_drawdist_state();
                 if (g_settings.draw_dist != 100 && st == 1)
-                    ImGui::TextColored(ImVec4(0.95f, 0.71f, 0.27f, 1), "%s",
+                    ImGui::TextColored(ImVec4(1.0f, 0.745f, 0.118f, 1), "%s",
                                        TR("Preparing the draw distance...", "Preparando a distância de visão..."));
             }
             if (in_game && g_settings.fps60 && g_fps60_fell_back)
-                ImGui::TextColored(ImVec4(0.95f, 0.71f, 0.27f, 1), "%s",
+                ImGui::TextColored(ImVec4(1.0f, 0.745f, 0.118f, 1), "%s",
                                    TR("Running at 30 fps: this PC didn't keep 60 fps.", "Rodando a 30 fps: este PC não segurou 60 fps."));
         }
     }
@@ -999,7 +999,7 @@ static void tab_display(bool in_game) {
                           "do próximo início.")))
             g_settings.taa = t;
         if (g_settings.taa == TAA_DLAA && !vk_dlaa_available())
-            ImGui::TextColored(ImVec4(0.95f, 0.71f, 0.27f, 1), "%s",
+            ImGui::TextColored(ImVec4(1.0f, 0.745f, 0.118f, 1), "%s",
                                // (DirectX 12: Dozen's device isn't NVIDIA's Vulkan one, NGX can't start on it - #169)
                                vk_dlaa_wanted() && g_settings.dx12
                                    ? TR("DLAA works only with Graphics API = Vulkan: DirectX 12 is on.",
@@ -1009,7 +1009,7 @@ static void tab_display(bool in_game) {
                                                 : TR("DLAA starts with the next start of the game.",
                                                      "O DLAA começa no próximo início do jogo."));
         if (g_settings.taa == TAA_FSR4 && !vk_fsr4_available())
-            ImGui::TextColored(ImVec4(0.95f, 0.71f, 0.27f, 1), "%s",
+            ImGui::TextColored(ImVec4(1.0f, 0.745f, 0.118f, 1), "%s",
                                TR("FSR 4.1.2 isn't available: its libamd_fidelityfx_upscaler_vk.so and fsr4-assets folder "
                                   "must be next to lasrecomp, and the GPU needs cooperative matrix and shader float8.",
                                   "O FSR 4.1.2 não está disponível: o libamd_fidelityfx_upscaler_vk.so e a pasta "
@@ -1157,9 +1157,9 @@ static void tab_quit(float scale, bool in_game) {
         ask = 0;
     const char *lost = in_game ? TR("\n\nProgress since your last save is lost.", "\n\nO progresso desde o último save se perde.") : "";
     char d1[300], d2[300];
-    snprintf(d1, sizeof d1, "%s%s", TR("Leaves the game and goes back to the ZA Recomp start screen.",
-                                       "Sai do jogo e volta para a tela inicial do ZA Recomp."), lost);
-    snprintf(d2, sizeof d2, "%s%s", TR("Closes ZA Recomp.", "Fecha o ZA Recomp."), lost);
+    snprintf(d1, sizeof d1, "%s%s", TR("Leaves the game and goes back to the Kiloude start screen.",
+                                       "Sai do jogo e volta para a tela inicial do Kiloude."), lost);
+    snprintf(d2, sizeof d2, "%s%s", TR("Closes Kiloude.", "Fecha o Kiloude."), lost);
     opt_begin("##quit", scale);
     opt_section(TR("Quit", "Sair"));
     if (!ask) {
@@ -1340,7 +1340,7 @@ static void tab_content(bool in_game) {
     if (stones != g_settings.content_stones || trade != g_settings.content_trade) settings_save(), launcher_content_kick();
     int st = launcher_content_state();
     if ((g_settings.content_stones || g_settings.content_trade) && st == 1)
-        ImGui::TextColored(ImVec4(0.95f, 0.71f, 0.27f, 1), "%s", TR("Preparing...", "Preparando..."));
+        ImGui::TextColored(ImVec4(1.0f, 0.745f, 0.118f, 1), "%s", TR("Preparing...", "Preparando..."));
     else if ((g_settings.content_stones || g_settings.content_trade) && st == 2 && in_game && !g_content_on)
         ImGui::TextDisabled("%s", TR("Ready: applies from the next start.", "Pronto: vale a partir da próxima abertura."));
     opt_end();
@@ -1448,7 +1448,7 @@ static void keyboard_draw(ImGuiIO &io, float scale) {
     ImGui::Begin("##kbd", NULL, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
                                     ImGuiWindowFlags_AlwaysAutoResize);
     ImGui::PushFont(g_font_big);
-    ImGui::TextColored(ImVec4(0.95f, 0.71f, 0.27f, 1), "%s", TR("Enter your name", "Digite seu nome"));
+    ImGui::TextColored(ImVec4(1.0f, 0.745f, 0.118f, 1), "%s", TR("Enter your name", "Digite seu nome"));
     ImGui::PopFont();
     static unsigned drawn_sequence;
     static bool was_pad;
@@ -1671,7 +1671,7 @@ static void tabs_body(float scale, bool in_game, void (*prelaunch)(float)) {
     static bool nav_in_page;  // (the frame before: the cursor on a control of the page - its child windows)
     if (nav_in_page && g.NavJustMovedToId && g.NavWindow == root && !any_popup) g_focus_tab = -100, g_focus_frames = 0;
     if (in_game) {  // options for the next start (RestartSnap): pending / applied, and the question on closing
-        static const ImVec4 gold(0.95f, 0.71f, 0.27f, 1);
+        static const ImVec4 gold(1.0f, 0.745f, 0.118f, 1);
         if (rs_pending()) {
             ImGui::TextColored(gold, "%s", TR("Some changes only take effect after restarting the game and aren't applied yet.",
                                               "Algumas mudanças só valem depois de reiniciar o jogo e ainda não foram aplicadas."));
@@ -1742,7 +1742,7 @@ static void tabs_body(float scale, bool in_game, void (*prelaunch)(float)) {
                 ImVec2 a = ImGui::GetItemRectMin(), b = ImGui::GetItemRectMax();
                 float h = 4 * scale > 2 ? 4 * scale : 2;
                 ImGui::GetWindowDrawList()->AddRectFilled(ImVec2(a.x + 2, b.y - h), ImVec2(b.x - 2, b.y),
-                                                          IM_COL32(242, 181, 68, 255));  // (the menu's gold)
+                                                          IM_COL32(255, 190, 30, 255));  // (the menu's gold)
             }
             if (ImGui::IsItemFocused()) focused_tab = t.id;
             else if (focused_tab == t.id) focused_tab = -99;
@@ -1964,21 +1964,23 @@ void menu_render(void *cmd, uint32_t target_w, uint32_t target_h) {
         ImGui::PushFont(g_menu_font);
         // header as on the start screen's Settings: the title, and a close X in the corner (B / Esc too). ("Title
         // screen" - rt_request_reboot(RT_REBOOT_TITLE) - is to find a new home; user 2026-10-11.)
-        {   // ZA Recomp's mark (a hexagon with a Z, as on the start screen), then the title
+        {   // Kiloude's mark, then the title
             float u = ImGui::GetFontSize() * 1.15f / 30;
             ImVec2 o = ImGui::GetCursorScreenPos();
             o.y += ImGui::GetFontSize() * 0.35f;
             auto Q = [&](float x, float y) { return ImVec2(o.x + x * u, o.y + y * u); };
             ImDrawList *dl = ImGui::GetWindowDrawList();
-            ImVec2 hex[] = {Q(15, 2), Q(26, 8.5f), Q(26, 21.5f), Q(15, 28), Q(4, 21.5f), Q(4, 8.5f)};
-            dl->AddPolyline(hex, 6, IM_COL32(242, 181, 68, 255), ImDrawFlags_Closed, 2 * u);
-            ImVec2 z[] = {Q(10.5f, 10.5f), Q(19.5f, 10.5f), Q(10.5f, 19.5f), Q(19.5f, 19.5f)};
-            dl->AddPolyline(z, 4, IM_COL32(238, 243, 246, 255), 0, 2.4f * u);
+            // (Kiloude's K, as in its icon: yellow above, green, cyan below)
+            const ImU32 up = IM_COL32(255, 214, 38, 255), mid = IM_COL32(52, 222, 128, 255), low = IM_COL32(40, 226, 240, 255);
+            dl->AddQuadFilled(Q(7, 3), Q(13, 3), Q(12, 15), Q(6, 15), up);
+            dl->AddQuadFilled(Q(6, 15), Q(12, 15), Q(11, 27), Q(5, 27), low);
+            dl->AddQuadFilled(Q(11.5f, 13), Q(21, 3), Q(28, 3), Q(12, 18), up);
+            dl->AddQuadFilled(Q(13, 14), Q(17.5f, 11), Q(26, 27), Q(18.5f, 27), mid);
             ImGui::Dummy(ImVec2(32 * u, 1));
             ImGui::SameLine();
         }
         ImGui::PushFont(g_font_big);
-        ImGui::TextColored(ImVec4(0.95f, 0.71f, 0.27f, 1), "%s", TR("Settings", "Configurações"));
+        ImGui::TextColored(ImVec4(1.0f, 0.745f, 0.118f, 1), "%s", TR("Settings", "Configurações"));
         ImGui::PopFont();
         {
             float bx = 44 * scale;
@@ -1988,7 +1990,7 @@ void menu_render(void *cmd, uint32_t target_w, uint32_t target_h) {
             bool close = ui_invisible_button("##close", ImVec2(bx, bx), ImGuiButtonFlags_EnableNav);
             ImGui::PopStyleColor();
             bool hot = ImGui::IsItemHovered() || ImGui::IsItemFocused();
-            ImU32 col = hot ? IM_COL32(242, 181, 68, 255) : IM_COL32(194, 209, 219, 255);
+            ImU32 col = hot ? IM_COL32(255, 190, 30, 255) : IM_COL32(194, 209, 219, 255);
             float m = bx * 0.3f, t = (hot ? 3.0f : 2.4f) * scale * 1.5f;
             ImDrawList *dl = ImGui::GetWindowDrawList();
             if (hot) dl->AddRectFilled(p, ImVec2(p.x + bx, p.y + bx), IM_COL32(255, 255, 255, 20), 8 * scale);

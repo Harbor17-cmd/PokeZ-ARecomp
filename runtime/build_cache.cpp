@@ -113,7 +113,7 @@ void replace(const fs::path &from, const fs::path &to) {
         Sleep(500u << (attempt < 3 ? attempt : 3));
     }
     char msg[200];
-    snprintf(msg, sizeof msg, "Cannot replace a build file (%s, Windows error %lu: is another ZA Recomp window still "
+    snprintf(msg, sizeof msg, "Cannot replace a build file (%s, Windows error %lu: is another Kiloude window still "
              "open?).", to.filename().u8string().c_str(), err);
     throw std::runtime_error(msg);
 #else
@@ -247,7 +247,7 @@ void remove_tree(const fs::path &p) {
     char why[1024];
     snprintf(why, sizeof why,
              "Windows does not let the game delete %s (%s, error %lu). Close other programs using this folder "
-             "(an antivirus scan, OneDrive or another ZA Recomp window) or move the ZA Recomp folder somewhere "
+             "(an antivirus scan, OneDrive or another Kiloude window) or move the Kiloude folder somewhere "
              "outside OneDrive, then try again.",
              p.u8string().c_str(), what.c_str(), (unsigned long)last);
     throw std::runtime_error(why);

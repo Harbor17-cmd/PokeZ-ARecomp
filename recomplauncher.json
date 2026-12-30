@@ -1,8 +1,8 @@
 {
   "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
   "format": 1,
-  "repo": "Hexveil404/PokeZ-ARecomp",
-  "name": "ZA Recomp",
+  "repo": "Harbor17-cmd/PokeZ-ARecomp",
+  "name": "Kiloude Recomp",
   "inputs": [
     {
       "id": "game",

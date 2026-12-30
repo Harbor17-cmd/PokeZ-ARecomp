@@ -172,7 +172,7 @@ static bool lib_sum_ok(const char *path, char *why, size_t why_size) {
 // checks above passed. What the file checks can't see, Windows' own image mapping can: the start screen now maps the
 // library as an image (LOAD_LIBRARY_AS_IMAGE_RESOURCE - the step that fails with 193, nothing of it runs), and on a
 // failure says why in the log - the loader's header rules checked one by one (pe_rules), the drive (lib_drive) - and
-// tries a copy on another drive (%LOCALAPPDATA%\ZA Recomp\gamelib): one that maps there is used from there (a
+// tries a copy on another drive (%LOCALAPPDATA%\Kiloude Recomp\gamelib): one that maps there is used from there (a
 // folder or drive Windows won't run programs from), one that fails there too is damaged and built again.
 
 // The loader's rules for a 64-bit PE image header: the first one broken, or "" when none is
@@ -249,14 +249,14 @@ static DWORD lib_maps(const char *path) {
     return 0;
 }
 
-// The copy on another drive (%LOCALAPPDATA%\ZA Recomp\gamelib\<name>), made or refreshed now: false when it can't be
+// The copy on another drive (%LOCALAPPDATA%\Kiloude Recomp\gamelib\<name>), made or refreshed now: false when it can't be
 static bool lib_alt(const char *path, char *alt, size_t n) {
     const char *base = getenv("LOCALAPPDATA");
     if (!base || !*base) return false;
     char dir[MAX_PATH];
-    snprintf(dir, sizeof dir, "%s\\ZA Recomp", base);
+    snprintf(dir, sizeof dir, "%s\\Kiloude Recomp", base);
     CreateDirectoryA(dir, NULL);
-    snprintf(dir, sizeof dir, "%s\\ZA Recomp\\gamelib", base);
+    snprintf(dir, sizeof dir, "%s\\Kiloude Recomp\\gamelib", base);
     CreateDirectoryA(dir, NULL);
     const char *name = strrchr(path, '/'), *bs = strrchr(path, '\\');
     if (!name || (bs && bs > name)) name = bs;
@@ -424,7 +424,7 @@ bool gamelib_load(const char *game_dir, char *why, size_t why_size) {
                 continue;
             }
             if (!given && !lib_usable(c[i])) {
-                snprintf(g_error, sizeof g_error, "%s was damaged on the disk: open ZA Recomp again and the start "
+                snprintf(g_error, sizeof g_error, "%s was damaged on the disk: open Kiloude again and the start "
                          "screen builds it again", c[i]);
                 continue;
             }

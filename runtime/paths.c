@@ -97,7 +97,7 @@ static bool writable(const char *dir) {
 static void fail(const char *msg) {
     fprintf(stderr, "%s\n", msg);
     if (!getenv("RECOMPLAUNCHER") && !getenv("LARECOMP_HEADLESS"))
-        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "ZA Recomp", msg, NULL);
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Kiloude", msg, NULL);
     exit(1);
 }
 
@@ -326,11 +326,11 @@ void rt_paths_init(void) {
     char msg[1400];
     if (!is_dir(root) || !writable(root) || chdir(root) != 0) {
 #ifdef _WIN32
-        snprintf(msg, sizeof msg, "ZA Recomp can't write to its folder:\n%s\n\nIt keeps game files and saves "
-                 "next to the program. Move the \"ZA Recomp\" folder somewhere you can write to (e.g. Documents or "
+        snprintf(msg, sizeof msg, "Kiloude can't write to its folder:\n%s\n\nIt keeps game files and saves "
+                 "next to the program. Move the \"Kiloude\" folder somewhere you can write to (e.g. Documents or "
                  "Desktop, not Program Files) and start it again.", root);
 #else
-        snprintf(msg, sizeof msg, "ZA Recomp can't write to its data folder:\n%s", root);
+        snprintf(msg, sizeof msg, "Kiloude can't write to its data folder:\n%s", root);
 #endif
         fail(msg);
     }

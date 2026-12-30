@@ -108,12 +108,15 @@ static const char *build_version(const uint8_t id[8]) {
 static bool build_is_za(const uint8_t id[8]) { return build_version(id) && memcmp(id, BUILD_ID, 8); }
 // The release tag this build is (also names the release files; Makefile / tools/bundle_macos.sh / make_dmg.sh read
 // it): ZA Recomp's v<major>.<minor>.<patch> (Hexveil404/PokeZ-ARecomp releases).
-#define LARECOMP_VERSION "v0.1.30"
+#define LARECOMP_VERSION "v1.0.0"
+// Kiloude's own recomp: made from this ZA Recomp release (Hexveil404/PokeZ-ARecomp). The shader caches keep its tag, so
+// what a player's PC already prepared stays valid.
+#define KILOUDE_BASE "v0.1.30"
 extern "C" void rt_launcher_log(const char *fmt, ...);  // runtime/launcher_log.c: logs/launcher.log and stderr
 extern "C" void launcher_log_open(void);
 extern "C" const char *za_romfs_missing(const char *dir);  // runtime/services/fs.c: files a game folder lacks (#311 #377)
 extern "C" const char *rt_version(void) { return LARECOMP_VERSION; }  // (runtime/main.c: the log's first line)
-extern "C" const char *larecomp_version(void) { return LARECOMP_VERSION; }  // (the shader caches' tag)
+extern "C" const char *larecomp_version(void) { return KILOUDE_BASE; }  // (the shader caches' tag)
 
 // ------------------------------------------------------------------ language
 // The start screen speaks English or Portuguese: settings ui_lang (the PT | EN switch in its top bar), auto = the
@@ -127,8 +130,8 @@ static void lang_update(void) { g_pt = settings_ui_portuguese(); }  // (runtime/
 // The start screen asks GitHub for the project's releases once per launch (a background curl, which macOS and
 // Windows 10+ ship) and offers the best one if it outranks this build: any v<x.y.z> above every beta, betas by
 // number; other tags are ignored. Offline / no curl / anything unexpected: nothing is shown.
-#define RELEASES_URL "https://api.github.com/repos/Hexveil404/PokeZ-ARecomp/releases?per_page=100"
-#define RELEASE_PAGE "https://github.com/Hexveil404/PokeZ-ARecomp/releases/tag/"
+#define RELEASES_URL "https://api.github.com/repos/Harbor17-cmd/PokeZ-ARecomp/releases?per_page=100"
+#define RELEASE_PAGE "https://github.com/Harbor17-cmd/PokeZ-ARecomp/releases/tag/"
 
 static long long tag_rank(const std::string &t) {
     int n, a, b, c;
@@ -157,7 +160,7 @@ static long long g_update_size;
 static int g_update_rebuild = -1;
 extern "C" const char *gamelib_build_id(void);  // runtime/gamelib.c
 static pthread_mutex_t g_update_lock = PTHREAD_MUTEX_INITIALIZER;
-#define UPDATE_ASSET "ZA-Recomp-windows.zip"
+#define UPDATE_ASSET "Kiloude-Recomp-windows.zip"
 // Every release (vX.Y.Z, with the Windows zip), newest first: About > Change version installs any of them the way an
 // update is installed (g_update_lock)
 struct RelInfo { std::string tag, url, date; long long size; int rebuild; };
@@ -316,8 +319,8 @@ static void *upd_thread(void *) {
         PlatProc p = plat_spawn(av, NULL, false);
         if (!p || plat_proc_wait(p, true) != 0) return upd_fail("the zip couldn't be unpacked"), (void *)NULL;
     }
-    fs::path src = u8p(work) / u8p("ZA Recomp");
-    if (!fs::exists(src / "lasrecomp.exe")) return upd_fail("the zip isn't a ZA Recomp release"), (void *)NULL;
+    fs::path src = u8p(work) / u8p("Kiloude Recomp");
+    if (!fs::exists(src / "lasrecomp.exe")) return upd_fail("the zip isn't a Kiloude release"), (void *)NULL;
     g_upd_state = UPD_INSTALL;
     // every file first: a half-moved update would mix two versions - moves only once the list is complete
     std::vector<fs::path> files;
@@ -488,7 +491,7 @@ static const char *fail_hint(int k, bool pt) {
         "dump (.xci / .nsp with your prod.keys, or .nup without keys).",
         "Pok\xc3\xa9mon Legends Z-A's base game isn't among those files. Choose the folder with your own dump.",
         "Make sure there's about 12 GB free and try again.",
-        "ZA Recomp runs versions 1.0.0, 2.0.0 and 2.0.2 of the game (base game, or base game + the 2.0.0 or 2.0.2 "
+        "Kiloude runs versions 1.0.0, 2.0.0 and 2.0.2 of the game (base game, or base game + the 2.0.0 or 2.0.2 "
         "update).",
         "Some files are missing. Choose the folder again; if it happens again, dump the game again.",
         "Make sure there's about 4 GB free and try again. If it keeps happening, report it on GitHub with logs/launcher.log.",
@@ -502,7 +505,7 @@ static const char *fail_hint(int k, bool pt) {
         "com o seu prod.keys, ou .nup sem keys.",
         "O jogo base de Pokémon Legends Z-A não está entre esses arquivos. Escolha a pasta com o seu próprio dump.",
         "Veja se há uns 12 GB livres e tente de novo.",
-        "O ZA Recomp roda as versões 1.0.0, 2.0.0 e 2.0.2 do jogo (jogo base, ou jogo base + atualização 2.0.0 ou 2.0.2).",
+        "O Kiloude roda as versões 1.0.0, 2.0.0 e 2.0.2 do jogo (jogo base, ou jogo base + atualização 2.0.0 ou 2.0.2).",
         "Faltam arquivos. Escolha a pasta de novo; se acontecer outra vez, faça o dump do jogo de novo.",
         "Veja se há uns 4 GB livres e tente de novo. Se continuar, avise no GitHub com o arquivo logs/launcher.log.",
         "Coloque o prod.keys (e o title.keys) do seu próprio Switch na pasta dos arquivos do jogo. Qualquer nome serve "
@@ -517,10 +520,10 @@ static const char *fail_hint(int k, bool pt) {
 // zig_cache_elsewhere) doesn't help. The native Linux build (AppImage / zip / .deb on the releases page) runs there.
 static const char *wine_build_hint(bool pt) {
     return pt ? "Você está usando a versão de Windows pelo Wine / Proton, e nele o compilador do jogo (zig) não funciona "
-                "(falta uma função no Wine: WineHQ bug 59935). Baixe a versão de Linux do ZA Recomp (AppImage, .zip ou .deb) "
+                "(falta uma função no Wine: WineHQ bug 59935). Baixe a versão de Linux do Kiloude (AppImage, .zip ou .deb) "
                 "na página de releases: ela roda direto no Linux e no Steam Deck."
               : "You're running the Windows version through Wine / Proton, where the game's compiler (zig) can't work (a "
-                "function Wine lacks: WineHQ bug 59935). Download the Linux version of ZA Recomp (AppImage, .zip or .deb) "
+                "function Wine lacks: WineHQ bug 59935). Download the Linux version of Kiloude (AppImage, .zip or .deb) "
                 "from the releases page: it runs natively on Linux and the Steam Deck.";
 }
 static bool build_under_wine(int k) {
@@ -757,7 +760,7 @@ static bool import_packages(const std::vector<std::string> &pkgs, const std::str
     char tool[1100];
     if (!rt_resource("zaimport/zaimport" PLAT_EXE_SUFFIX, "build/zaimport/zaimport" PLAT_EXE_SUFFIX,
                      tool, sizeof tool)) {
-        err = "the game file importer is missing from this copy of ZA Recomp";
+        err = "the game file importer is missing from this copy of Kiloude";
         return false;
     }
     std::string log = g_root + "/import.log";
@@ -1219,7 +1222,7 @@ static void program_prompt(float s) {
     if (!begin_question("##progfiles", s)) return;
     ImGui::PushTextWrapPos(0);
     ImGui::TextColored(ImVec4(1, 0.72f, 0.4f, 1), "%s",
-                       TR("Something changed ZA Recomp's own files", "Algo alterou os arquivos do próprio ZA Recomp"));
+                       TR("Something changed Kiloude's own files", "Algo alterou os arquivos do próprio Kiloude"));
     ImGui::Spacing();
     ImGui::TextUnformatted(TR("These program files (.exe / .dll) are no longer the ones in the version you downloaded. "
                               "Something on this PC may be damaging them, and the game may fail to start or crash "
@@ -1241,11 +1244,11 @@ static void program_prompt(float s) {
     ImGui::TextUnformatted(TR("What usually does this: an antivirus that removed or repaired them, a program or virus "
                               "that changes .exe / .dll files, or a damaged disk or download. To fix it: run a full scan "
                               "(Windows Security > Virus & threat protection > Microsoft Defender Offline), then download "
-                              "ZA Recomp again into a new folder (your saves are in the save folder: keep it).",
+                              "Kiloude again into a new folder (your saves are in the save folder: keep it).",
                               "O que costuma causar isso: um antivírus que removeu ou consertou os arquivos, um programa "
                               "ou vírus que altera arquivos .exe / .dll, ou um disco ou download danificado. Para "
                               "corrigir: faça uma verificação completa (Segurança do Windows > Proteção contra vírus e "
-                              "ameaças > Microsoft Defender Offline) e baixe o ZA Recomp de novo numa pasta nova (seus "
+                              "ameaças > Microsoft Defender Offline) e baixe o Kiloude de novo numa pasta nova (seus "
                               "saves ficam na pasta save: guarde ela)."));
     ImGui::PopTextWrapPos();
     ImGui::Dummy(ImVec2(0, 14 * s));
@@ -2186,8 +2189,8 @@ static void *mod_install_thread(void *) {
         if (!parent.empty() && mod_has_code(parent.c_str()) && mod_exefs_dir(parent.c_str(), ex, sizeof ex)) exefs = ex;
         if (exefs.empty() && mod_has_code(base.c_str()) && mod_exefs_dir(base.c_str(), ex, sizeof ex)) exefs = ex;
         if (romfs.empty() && exefs.empty()) {
-            msg = exefs_seen ? TR("Its exefs folder has no code ZA Recomp runs (a subsdk program or a .pchtxt patch).",
-                                  "A pasta exefs dele não tem código que o ZA Recomp rode (um programa subsdk ou um patch .pchtxt).")
+            msg = exefs_seen ? TR("Its exefs folder has no code Kiloude runs (a subsdk program or a .pchtxt patch).",
+                                  "A pasta exefs dele não tem código que o Kiloude rode (um programa subsdk ou um patch .pchtxt).")
                              : TR("No romfs folder in it: this doesn't look like a mod of the game's files.",
                                   "Não tem pasta romfs: não parece um mod dos arquivos do jogo.");
             goto done;
@@ -2349,11 +2352,11 @@ extern "C" void launcher_play_seed(const char *seed) {
     g_play_pending = true;
 }
 
-static const ImU32 C_TEXT = IM_COL32(238, 243, 246, 255), C_SOFT = IM_COL32(194, 209, 219, 255),
-                   C_MUTED = IM_COL32(159, 179, 194, 255), C_GOLD = IM_COL32(242, 181, 68, 255),
-                   C_GOLD_HI = IM_COL32(255, 215, 122, 255), C_TEAL = IM_COL32(63, 208, 201, 255),
-                   C_GREEN = IM_COL32(74, 208, 138, 255), C_RED = IM_COL32(255, 138, 112, 255),
-                   C_INK = IM_COL32(27, 20, 5, 255), C_PANEL = IM_COL32(8, 19, 31, 218),
+static const ImU32 C_TEXT = IM_COL32(240, 247, 248, 255), C_SOFT = IM_COL32(194, 209, 219, 255),
+                   C_MUTED = IM_COL32(159, 179, 194, 255), C_GOLD = IM_COL32(255, 190, 30, 255),
+                   C_GOLD_HI = IM_COL32(255, 214, 38, 255), C_TEAL = IM_COL32(40, 226, 240, 255),
+                   C_GREEN = IM_COL32(52, 222, 128, 255), C_RED = IM_COL32(255, 122, 104, 255),
+                   C_INK = IM_COL32(27, 20, 5, 255), C_PANEL = IM_COL32(10, 24, 42, 218),
                    C_LINE = IM_COL32(255, 255, 255, 28), C_GLASS = IM_COL32(255, 255, 255, 16);
 
 static ImVec2 P(float x, float y) { return ImVec2(g_o.x + x * g_s, g_o.y + y * g_s); }
@@ -2426,14 +2429,33 @@ static void icon(ImDrawList *dl, int k, float cx, float cy, float size, ImU32 co
         break;
     }
 }
-// the project's mark: a hexagon with a Z (drawn: no image file)
+// the project's mark: Kiloude's K (icon.png next to the program; without it, a drawn one)
 static void logo(ImDrawList *dl, float x, float y, float size) {
+#ifndef __APPLE__
+    static uint64_t tex;
+    static bool looked;
+    char path[1100];
+    if (!looked) {
+        looked = true;
+        SDL_Surface *s0 = rt_resource("icon.png", "docs/icon/icon_1024.png", path, sizeof path) ? SDL_LoadPNG(path) : NULL;
+        SDL_Surface *s1 = s0 ? SDL_ScaleSurface(s0, 128, 128, SDL_SCALEMODE_LINEAR) : NULL;
+        if (SDL_Surface *s = s1 ? SDL_ConvertSurface(s1, SDL_PIXELFORMAT_ABGR8888) : NULL) {  // (R, G, B, A bytes)
+            std::vector<uint8_t> px((size_t)s->w * s->h * 4);
+            for (int r = 0; r < s->h; r++) memcpy(&px[(size_t)r * s->w * 4], (uint8_t *)s->pixels + (size_t)r * s->pitch, (size_t)s->w * 4);
+            tex = vk_imgui_texture_rgba(px.data(), s->w, s->h);
+            SDL_DestroySurface(s);
+        }
+        if (s1) SDL_DestroySurface(s1);
+        if (s0) SDL_DestroySurface(s0);
+    }
+    if (tex) { dl->AddImage((ImTextureID)tex, P(x - 3, y - 3), P(x + size + 3, y + size + 3)); return; }
+#endif
     float u = size / 30;
     auto Q = [&](float a, float b) { return P(x + a * u, y + b * u); };
-    ImVec2 hex[] = {Q(15, 2), Q(26, 8.5f), Q(26, 21.5f), Q(15, 28), Q(4, 21.5f), Q(4, 8.5f)};
-    dl->AddPolyline(hex, 6, C_GOLD, ImDrawFlags_Closed, 2 * u * g_s);
-    ImVec2 z[] = {Q(10.5f, 10.5f), Q(19.5f, 10.5f), Q(10.5f, 19.5f), Q(19.5f, 19.5f)};
-    dl->AddPolyline(z, 4, C_TEXT, 0, 2.4f * u * g_s);
+    dl->AddQuadFilled(Q(7, 3), Q(13, 3), Q(12, 15), Q(6, 15), C_GOLD_HI);
+    dl->AddQuadFilled(Q(6, 15), Q(12, 15), Q(11, 27), Q(5, 27), C_TEAL);
+    dl->AddQuadFilled(Q(11.5f, 13), Q(21, 3), Q(28, 3), Q(12, 18), C_GOLD_HI);
+    dl->AddQuadFilled(Q(13, 14), Q(17.5f, 11), Q(26, 27), Q(18.5f, 27), C_GREEN);
 }
 
 // A button. kind: primary (gold), secondary (glass), ghost (text), tab. w <= 0: as wide as its text. True when pressed.
@@ -2460,7 +2482,7 @@ static bool button(const char *id, const char *label, float x, float y, float w,
         dl->AddRect(P(x, y), P(x + w, y + h), IM_COL32(255, 255, 255, 30), r * g_s, 0, 1.2f * g_s);
         fg = C_MUTED;
     } else if (kind == BTN_PRIMARY) {
-        dl->AddRectFilled(P(x, y + 4), P(x + w, y + h + 6), IM_COL32(242, 181, 68, hot ? 70 : 40), r * g_s);  // (glow)
+        dl->AddRectFilled(P(x, y + 4), P(x + w, y + h + 6), IM_COL32(255, 190, 30, hot ? 70 : 40), r * g_s);  // (glow)
         dl->AddRectFilled(P(x, y), P(x + w, y + h), hot ? IM_COL32(255, 206, 102, 255) : C_GOLD, r * g_s);
         dl->AddRectFilled(P(x + 2, y + 2), P(x + w - 2, y + h * 0.48f), IM_COL32(255, 255, 255, hot ? 46 : 30), r * g_s,
                           ImDrawFlags_RoundCornersTop);
@@ -2494,66 +2516,142 @@ static bool toggle(const char *id, bool *v, float x, float y) {
     return pressed;
 }
 
-// ---- the background: a night city of our own (sky, aurora, crescent moon, a tower with golden rings, lit windows),
-// drawn to cover the window (a 1280 x 720 picture, cropped to the window's shape)
-static void draw_art(ImDrawList *dl, ImVec2 o, ImVec2 ds) {
-    float k = fmaxf(ds.x / 1280, ds.y / 720);
-    ImVec2 off(o.x + (ds.x - 1280 * k) / 2, o.y + (ds.y - 720 * k) / 2);
-    auto A = [&](float x, float y) { return ImVec2(off.x + x * k, off.y + y * k); };
-    auto band = [&](float y0, float y1, ImU32 a, ImU32 b) { dl->AddRectFilledMultiColor(A(0, y0), A(1280, y1), a, a, b, b); };
-    band(0, 360, IM_COL32(5, 11, 23, 255), IM_COL32(11, 36, 54, 255));
-    band(360, 590, IM_COL32(11, 36, 54, 255), IM_COL32(23, 68, 81, 255));
-    band(590, 720, IM_COL32(23, 68, 81, 255), IM_COL32(42, 90, 92, 255));
-    for (int i = 0; i < 18; i++)  // (a soft teal aurora up left: stacked translucent discs)
-        dl->AddCircleFilled(A(320, 150), (640 - i * 34) * k, IM_COL32(63, 208, 201, 3), 64);
-    static const float stars[][4] = {{64, 48, 1.2f, .8f}, {142, 110, .9f, .6f}, {230, 36, 1.4f, .9f}, {318, 88, .8f, .5f},
-                                     {402, 22, 1.1f, .7f}, {470, 140, .9f, .5f}, {556, 64, 1.3f, .8f}, {640, 30, .8f, .6f},
-                                     {712, 118, 1, .6f}, {790, 52, 1.4f, .9f}, {860, 96, .9f, .5f}, {934, 28, 1.1f, .7f},
-                                     {1180, 60, 1.2f, .8f}, {1240, 132, .9f, .6f}, {1112, 210, .8f, .5f}, {96, 190, 1, .5f},
-                                     {276, 226, .8f, .4f}, {602, 198, .9f, .4f}, {760, 250, .8f, .4f}, {1004, 170, 1, .5f}};
-    float tw = (float)ImGui::GetTime();
-    for (int i = 0; i < 20; i++) {  // (a slow twinkle)
-        float a = stars[i][3] * (0.75f + 0.25f * sinf(tw * 1.3f + i * 1.7f));
-        dl->AddCircleFilled(A(stars[i][0], stars[i][1]), stars[i][2] * k * 1.2f, IM_COL32(223, 234, 240, (int)(a * 255)));
+// ---- the background: Kiloude's valley at dusk, the same picture as in the Kiloude program (its look.rs scene()): the
+// mountains, the town on its terraces, the Maison above it and the train on the viaduct, drawn to fill the window
+// a strip between two lines of n points, one colour along each
+static void art_strip(ImDrawList *dl, const ImVec2 *top, const ImVec2 *bot, int n, ImU32 ct, ImU32 cb) {
+    const ImVec2 uv = ImGui::GetFontTexUvWhitePixel();
+    dl->PrimReserve((n - 1) * 6, n * 2);
+    unsigned b = dl->_VtxCurrentIdx;
+    for (int i = 0; i < n; i++) dl->PrimWriteVtx(top[i], uv, ct), dl->PrimWriteVtx(bot[i], uv, cb);
+    for (int i = 0; i + 1 < n; i++, b += 2)
+        for (unsigned v : {b, b + 1, b + 2, b + 1, b + 2, b + 3}) dl->PrimWriteIdx((ImDrawIdx)v);
+}
+// a disc that fades out to its edge
+static void art_glow(ImDrawList *dl, ImVec2 c, float r, int cr, int cg, int cb, int a) {
+    const ImVec2 uv = ImGui::GetFontTexUvWhitePixel();
+    const int N = 48;
+    dl->PrimReserve(N * 3, N + 1);
+    unsigned b = dl->_VtxCurrentIdx;
+    dl->PrimWriteVtx(c, uv, IM_COL32(cr, cg, cb, a));
+    for (int i = 0; i < N; i++) {
+        float t = i * 6.2831853f / N;
+        dl->PrimWriteVtx(ImVec2(c.x + cosf(t) * r, c.y + sinf(t) * r), uv, IM_COL32(cr, cg, cb, 0));
     }
-    dl->AddCircleFilled(A(1060, 132), 38 * k, IM_COL32(244, 230, 191, 235), 48);  // crescent moon
-    dl->AddCircleFilled(A(1076, 120), 35 * k, IM_COL32(7, 19, 34, 255), 48);
-    dl->AddRectFilledMultiColor(A(874, 150), A(886, 670), IM_COL32(242, 181, 68, 0), IM_COL32(242, 181, 68, 0),
-                                IM_COL32(242, 181, 68, 60), IM_COL32(242, 181, 68, 60));  // the tower's light beam
-    static const short far_[][3] = {{0, 40, 452}, {40, 80, 420}, {80, 150, 462}, {150, 175, 404}, {175, 190, 382},
-                                    {190, 230, 404}, {230, 300, 470}, {300, 360, 432}, {360, 400, 410}, {400, 470, 482},
-                                    {470, 520, 396}, {520, 600, 440}, {600, 650, 416}, {650, 720, 470}, {720, 790, 432},
-                                    {790, 830, 406}, {830, 960, 462}, {960, 1000, 420}, {1000, 1070, 446},
-                                    {1070, 1110, 402}, {1110, 1180, 432}, {1180, 1240, 456}, {1240, 1280, 426}};
-    for (auto &b : far_) dl->AddRectFilled(A(b[0], b[2]), A(b[1], 720), IM_COL32(17, 48, 63, 255));
-    for (int i = 0; i < 16; i++)  // a warm glow over the city, low right
-        dl->AddCircleFilled(A(896, 640), (560 - i * 32) * k, IM_COL32(242, 181, 68, 5), 64);
-    ImVec2 tower[] = {A(866, 660), A(866, 340), A(872, 312), A(876, 236), A(880, 150), A(884, 236), A(888, 312),
-                      A(894, 340), A(894, 660)};
-    dl->AddConcavePolyFilled(tower, 9, IM_COL32(10, 31, 45, 255));
-    float ring_a = 0.75f + 0.25f * sinf(tw * 0.9f);
-    dl->AddEllipse(A(880, 300), ImVec2(30 * k, 6 * k), IM_COL32(242, 181, 68, (int)(215 * ring_a)), 0, 40, 2 * k);
-    dl->AddEllipse(A(880, 356), ImVec2(40 * k, 8 * k), IM_COL32(242, 181, 68, (int)(150 * ring_a)), 0, 40, 2 * k);
-    dl->AddEllipse(A(880, 420), ImVec2(50 * k, 10 * k), IM_COL32(242, 181, 68, (int)(100 * ring_a)), 0, 48, 2 * k);
-    dl->AddCircleFilled(A(880, 152), 4 * k, IM_COL32(255, 215, 122, 255));
-    static const short mid[][3] = {{0, 90, 520}, {95, 60, 470}, {160, 110, 545}, {275, 70, 500}, {340, 120, 560},
-                                   {465, 55, 455}, {525, 95, 530}, {625, 80, 495}, {710, 130, 560}, {935, 70, 480},
-                                   {1010, 110, 540}, {1125, 60, 465}, {1190, 90, 515}};
-    for (auto &b : mid) dl->AddRectFilled(A(b[0], b[2]), A(b[0] + b[1], 720), IM_COL32(10, 29, 43, 255));
-    static const short win[][3] = {{16, 540, 8}, {40, 540, 4}, {64, 560, 7}, {108, 490, 9}, {130, 510, 5}, {108, 530, 6},
-                                   {180, 565, 7}, {214, 565, 4}, {246, 585, 8}, {290, 520, 6}, {320, 540, 9},
-                                   {360, 580, 5}, {400, 580, 8}, {436, 600, 6}, {478, 475, 9}, {500, 500, 6},
-                                   {478, 525, 4}, {545, 550, 7}, {580, 570, 9}, {640, 515, 5}, {672, 535, 8},
-                                   {640, 555, 7}, {730, 580, 6}, {770, 580, 9}, {810, 600, 5}, {950, 500, 8},
-                                   {980, 520, 6}, {1030, 560, 9}, {1066, 580, 5}, {1096, 560, 7}, {1140, 485, 6},
-                                   {1164, 505, 9}, {1206, 535, 7}, {1244, 555, 5}};
-    for (auto &w : win) dl->AddRectFilled(A(w[0], w[1]), A(w[0] + 5, w[1] + 7), IM_COL32(242, 199, 102, w[2] * 26));
-    static const short near_[][3] = {{0, 120, 640}, {120, 210, 615}, {210, 330, 650}, {330, 470, 625}, {470, 600, 660},
-                                     {600, 760, 630}, {760, 900, 655}, {900, 1050, 620}, {1050, 1160, 645},
-                                     {1160, 1280, 610}};
-    for (auto &b : near_) dl->AddRectFilled(A(b[0], b[2]), A(b[1], 720), IM_COL32(4, 13, 22, 255));
-    for (int i = 0; i < 11; i++)
-        dl->AddCircleFilled(A(60 + i * 120.0f, i & 1 ? 696 : 690), 2 * k, IM_COL32(242, 181, 68, i & 1 ? 150 : 180));
+    for (int i = 0; i < N; i++) {
+        dl->PrimWriteIdx((ImDrawIdx)b);
+        dl->PrimWriteIdx((ImDrawIdx)(b + 1 + i));
+        dl->PrimWriteIdx((ImDrawIdx)(b + 1 + (i + 1) % N));
+    }
+}
+// a hillside: its height line h(0..1 across) in shares of the picture's height, fading down to the bottom
+template <class H> static void art_ridge(ImDrawList *dl, float x0, float x1, float y0, float h, ImU32 ct, ImU32 cb, H line) {
+    const int N = 111;
+    ImVec2 top[N], bot[N];
+    for (int i = 0; i < N; i++) {
+        float x = i / (float)(N - 1), px = x0 + (x1 - x0) * x;
+        top[i] = ImVec2(px, y0 + h * line(x)), bot[i] = ImVec2(px, y0 + h);
+    }
+    art_strip(dl, top, bot, N, ct, cb);
+}
+static float art_peak(float x, float at, float wide, float high) { return high * fmaxf(0, 1 - fabsf((x - at) / wide)); }
+
+static void draw_art(ImDrawList *dl, ImVec2 o, ImVec2 ds) {
+    const float w = ds.x, h = ds.y, x0 = o.x, y0 = o.y, x1 = x0 + w, y1 = y0 + h, u = h / 100, t = (float)ImGui::GetTime();
+    auto grad = [&](float a, float b, ImU32 ct, ImU32 cb) { dl->AddRectFilledMultiColor(ImVec2(x0, a), ImVec2(x1, b), ct, ct, cb, cb); };
+    auto box = [&](float x, float y, float bw, float bh, ImU32 c, float r = 0, int f = 0) {
+        dl->AddRectFilled(ImVec2(x, y), ImVec2(x + bw, y + bh), c, r, f);
+    };
+    float hz = y0 + h * 0.62f;
+    grad(y0, hz, IM_COL32(6, 12, 32, 255), IM_COL32(18, 84, 104, 255));
+    grad(hz, y1, IM_COL32(18, 84, 104, 255), IM_COL32(8, 30, 46, 255));
+    ImVec2 sun(x0 + w * 0.74f, y0 + h * 0.50f);
+    art_glow(dl, sun, w * 0.46f, 255, 176, 40, 95);
+    art_glow(dl, sun, w * 0.20f, 255, 224, 120, 110);
+    for (int i = 0; i < 70; i++) {  // (stars, twinkling slowly)
+        float a = (i * 7919 % 1009) / 1009.0f, b = (float)((long long)i * 104729 % 997) / 997.0f;
+        float s = 0.55f + 0.45f * sinf(t * 0.7f + i * 1.7f);
+        dl->AddCircleFilled(ImVec2(x0 + w * a, y0 + h * 0.42f * b), (0.11f + (i % 3) * 0.055f) * u,
+                            IM_COL32(255, 255, 255, (int)(150 * s * (1 - b * 0.7f))));
+    }
+    art_ridge(dl, x0, x1, y0, h, IM_COL32(30, 92, 112, 255), IM_COL32(16, 56, 74, 255), [](float x) {
+        return 0.60f - art_peak(x, 0.50f, 0.16f, 0.13f) - art_peak(x, 0.64f, 0.12f, 0.10f) - art_peak(x, 0.93f, 0.17f, 0.21f) -
+               art_peak(x, 0.80f, 0.10f, 0.08f) - art_peak(x, 0.10f, 0.25f, 0.14f) - 0.006f * sinf(x * 71);
+    });
+    art_ridge(dl, x0, x1, y0, h, IM_COL32(17, 66, 78, 255), IM_COL32(10, 40, 54, 255), [](float x) {
+        return 0.66f - 0.035f * sinf(x * 5 + 0.6f) - art_peak(x, 1, 0.16f, 0.13f) - art_peak(x, 0.42f, 0.14f, 0.05f) - 0.004f * sinf(x * 97);
+    });
+
+    // the Maison on its hill
+    const ImU32 wall = IM_COL32(12, 44, 58, 255), lit = IM_COL32(255, 206, 92, 255);
+    float hx = x0 + w * 0.835f, hy = y0 + h * 0.655f;
+    art_ridge(dl, hx - 38 * u, hx + 38 * u, y0, h, IM_COL32(13, 54, 62, 255), IM_COL32(8, 32, 44, 255),
+              [](float x) { return 0.655f + 1.1f * (x - 0.5f) * (x - 0.5f); });
+    auto part = [&](float x, float y, float bw, float bh, ImU32 c, float r = 0, int f = 0) {
+        box(hx + x * u, hy - (y + bh) * u, bw * u, bh * u, c, r, f);
+    };
+    part(-15, -1, 30, 9, wall);
+    part(-5.5f, 8, 11, 5, wall);
+    dl->AddCircleFilled(ImVec2(hx, hy - 13 * u), 5 * u, wall, 40);
+    dl->AddLine(ImVec2(hx, hy - 17 * u), ImVec2(hx, hy - 22 * u), wall, 0.35f * u);
+    for (float s : {-1.0f, 1.0f}) {
+        part(s * 15 - 2.4f, -1, 4.8f, 13, wall);
+        dl->AddTriangleFilled(ImVec2(hx + (s * 15 - 3.2f) * u, hy - 12 * u), ImVec2(hx + s * 15 * u, hy - 18.5f * u),
+                              ImVec2(hx + (s * 15 + 3.2f) * u, hy - 12 * u), wall);
+        part(s * 15 - 0.6f, 7, 1.2f, 2.6f, lit, 0.15f * u);
+    }
+    for (int i = 0; i < 7; i++)
+        if (i != 3) part(-11.4f + i * 3.8f - 0.6f, 2.2f, 1.2f, 3.2f, lit, 0.2f * u);
+    part(-1.6f, -1, 3.2f, 6, lit, 1.2f * u, ImDrawFlags_RoundCornersTop);
+    art_glow(dl, ImVec2(hx, hy - 3 * u), 15 * u, 255, 200, 80, 60);
+
+    // the town: pitched roofs on two terraces
+    static const struct { float base; ImU32 ground, house, roof; } rows[2] = {
+        {0.735f, IM_COL32(15, 60, 67, 255), IM_COL32(13, 50, 62, 255), IM_COL32(11, 37, 50, 255)},
+        {0.785f, IM_COL32(12, 51, 58, 255), IM_COL32(9, 38, 50, 255), IM_COL32(8, 30, 42, 255)}};
+    static const ImU32 window_[3] = {IM_COL32(255, 206, 92, 255), IM_COL32(255, 192, 70, 255), IM_COL32(255, 177, 49, 255)};
+    for (int row = 0; row < 2; row++) {
+        auto &R = rows[row];
+        float y = y0 + h * R.base, base = R.base;
+        art_ridge(dl, x0, x1, y0, h, R.ground, IM_COL32(6, 26, 38, 255), [&](float x) { return base + 0.004f * sinf(x * 40 + row); });
+        for (int i = 0; i < 15; i++) {
+            int q = (i * 37 + row * 53) % 100;
+            float bw = (5.0f + q % 5) * u, bh = (4.5f + (q % 7) * 0.8f) * u, x = x0 + w * (0.36f + 0.66f * (i + 0.4f * (q / 100.0f)) / 15);
+            box(x, y - bh, bw, bh + 1.5f * u, R.house);
+            dl->AddTriangleFilled(ImVec2(x - 0.8f * u, y - bh), ImVec2(x + bw / 2, y - bh - 3.6f * u), ImVec2(x + bw + 0.8f * u, y - bh), R.roof);
+            for (int j = 0; j < 2; j++)
+                if ((q + j * 3) % 4) box(x + bw * (0.2f + 0.42f * j), y - bh * 0.62f, 1.1f * u, 1.5f * u, window_[q % 3], 0.07f * u);
+        }
+    }
+
+    // the viaduct and the train
+    const ImU32 stone = IM_COL32(6, 24, 36, 255);
+    float deck = y0 + h * 0.83f, step = 9 * u;
+    box(x0, deck, w, 2.2f * u, stone);
+    for (int i = 0; i <= (int)(w / step) + 1; i++) {
+        float x = x0 + i * step, a = x + 1.9f * u, b = x + step, top = deck + 2.2f * u;
+        box(x, deck, 1.9f * u, y1 - deck, stone);
+        ImVec2 up[15], low[15];
+        for (int s = 0; s < 15; s++) {  // (the arch between two piers)
+            float v = s / 7.0f - 1, px = a + (b - a) * s / 14;
+            up[s] = ImVec2(px, top - 0.5f), low[s] = ImVec2(px, top + 0.3f * u + 3.6f * u * (1 - sqrtf(fmaxf(0, 1 - v * v))));
+        }
+        art_strip(dl, up, low, 15, stone, stone);
+    }
+    const int cars = 5;
+    const float len = 15 * u, gap = 0.8f * u, total = cars * (len + gap);
+    float head = x0 - 1.5f * u + fmodf(t * 5.3f * u, w + total + 37 * u);
+    for (int i = 0; i < cars; i++) {
+        float x = head - (i + 1) * (len + gap), y = deck - 5 * u;
+        box(x, y, len, 4.6f * u, IM_COL32(226, 240, 242, 255), (i == 0 || i + 1 == cars ? 1.8f : 0.45f) * u,
+            i == 0 ? ImDrawFlags_RoundCornersTopRight : i + 1 == cars ? ImDrawFlags_RoundCornersTopLeft : 0);
+        box(x, y + 3.2f * u, len, 0.7f * u, C_GREEN);
+        for (int j = 0; j < 5; j++) box(x + (1.2f + 2.7f * j) * u, y + 0.9f * u, 1.9f * u, 1.7f * u, lit, 0.2f * u);
+    }
+    art_glow(dl, ImVec2(head + u, deck - 2 * u), 9 * u, 255, 236, 170, 130);
+    art_ridge(dl, x0, x1, y0, h, IM_COL32(5, 18, 28, 255), IM_COL32(4, 12, 22, 255), [](float x) {
+        return 0.925f - 0.012f * sinf(x * 9) - 0.012f * fabsf(sinf(x * 163) * cosf(x * 61));
+    });
 }
 
 // ---- first PLAY ever: the aspect ratio question, then how to open the in-game menu
@@ -2566,7 +2664,7 @@ static bool begin_question(const char *id, float s) {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(36 * s, 28 * s));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 16 * s);
     ImGui::PushStyleColor(ImGuiCol_PopupBg, ImVec4(0.03f, 0.07f, 0.12f, 0.97f));
-    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.95f, 0.71f, 0.27f, 0.5f));
+    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(1.0f, 0.745f, 0.118f, 0.5f));
     bool open = ImGui::BeginPopupModal(id, NULL, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
                                        ImGuiWindowFlags_NoMove | ImGuiWindowFlags_AlwaysAutoResize);
     ImGui::PopStyleColor(2);
@@ -2661,8 +2759,8 @@ static bool menu_tip(float s) {
         static const char *const pad[] = {"Minus + Plus", "View + Menu", "Create + Options"};
         int fam = bind_label_family() % 3;
         ImGui::PushTextWrapPos(0);
-        ImGui::TextUnformatted(TR("ZA Recomp has its own menu for settings: F1 (or Minus+Plus on a controller).",
-                                  "O ZA Recomp tem um menu próprio de configurações: F1 (ou Menos+Mais no controle)."));
+        ImGui::TextUnformatted(TR("Kiloude has its own menu for settings: F1 (or Minus+Plus on a controller).",
+                                  "O Kiloude tem um menu próprio de configurações: F1 (ou Menos+Mais no controle)."));
         ImGui::Spacing();
         if (g_pt) ImGui::Text("Abra no jogo com F1 ou Esc, ou no controle com o %s (ou %s juntos).", home_pt[fam], pad[fam]);
         else ImGui::Text("Open it in game with F1 or Esc, or on a controller with the %s (or %s together).", home_en[fam], pad[fam]);
@@ -2779,7 +2877,7 @@ static void bugreport_prompt(float s) {
 }
 
 static void prelaunch_tab(float sc) {
-    const ImVec4 gold(0.95f, 0.71f, 0.27f, 1);
+    const ImVec4 gold(1.0f, 0.745f, 0.118f, 1);
     auto heading = [&](const char *t) {
         ImGui::PushFont(g_font_menu);
         ImGui::TextColored(gold, "%s", t);
@@ -2796,7 +2894,7 @@ static void prelaunch_tab(float sc) {
     ImGui::Checkbox(TR("Record for a bug report", "Gravar para relatar um bug"), &g_bugrec_want);
     if (!can) ImGui::EndDisabled();
     ImGui::PushTextWrapPos(0);
-    ImGui::TextDisabled("%s", !can ? TR("The game already ran once: restart ZA Recomp to record.", "O jogo já rodou uma vez: reinicie o ZA Recomp para gravar.")
+    ImGui::TextDisabled("%s", !can ? TR("The game already ran once: restart Kiloude to record.", "O jogo já rodou uma vez: reinicie o Kiloude para gravar.")
         : TR("Records this session so the developers can replay it: a copy of your save (with your trainer name), your "
              "settings and what you press. Keep it short: start, show the bug (press F8), close the game. The zip goes "
              "in the bug-reports folder.",
@@ -2818,8 +2916,8 @@ static void prelaunch_tab(float sc) {
         ImGui::PushFont(g_font_menu);
         ImGui::TextColored(ImVec4(1, 0.72f, 0.4f, 1), "%s", TR("Are you sure?", "Tem certeza?"));
         ImGui::PopFont();
-        ImGui::Text(TR("This deletes ZA Recomp's copy of the game files (%.1f GB).",
-                       "Isso apaga a cópia dos arquivos do jogo do ZA Recomp (%.1f GB)."), gb);
+        ImGui::Text(TR("This deletes Kiloude's copy of the game files (%.1f GB).",
+                       "Isso apaga a cópia dos arquivos do jogo do Kiloude (%.1f GB)."), gb);
         ImGui::TextDisabled("%s", TR("Saves, mods and settings are kept. Your own game files aren't touched.",
                                      "Saves, mods e configurações ficam. Os seus próprios arquivos do jogo não são tocados."));
         if (rt_dev_mode()) {  // (a source checkout: the files are the project's own extracted/)
@@ -2831,7 +2929,7 @@ static void prelaunch_tab(float sc) {
         if (ImGui::Button(TR("Delete", "Apagar"), ImVec2(220 * sc, 0))) {
             stop_game_file_helpers();
             bool ok = rt_remove_game_files(g_root.c_str());  // (runtime/paths.c: only what the extraction made)
-            set_job(ok ? "Game files deleted." : "Could not delete the game files (not in ZA Recomp's data folder?).", !ok);
+            set_job(ok ? "Game files deleted." : "Could not delete the game files (not in Kiloude's data folder?).", !ok);
             g_files_deleted = true, gb = -1;
             ImGui::CloseCurrentPopup();
         }
@@ -3249,7 +3347,7 @@ static float party_panel(ImDrawList *dl, float x, float y, float w) {
     for (size_t i = 0; i < g_party.size(); i++) {
         const PartyMon &m = g_party[i];
         float cx = x + i * (cw + gap);
-        panel(dl, cx, y, cw, ch, IM_COL32(8, 19, 31, 200), m.shiny ? IM_COL32(255, 215, 122, 110) : C_LINE, 14);
+        panel(dl, cx, y, cw, ch, IM_COL32(8, 19, 31, 200), m.shiny ? IM_COL32(255, 214, 38, 110) : C_LINE, 14);
         float is = cw - 30;  // (inset: the art touched the card's border)
         if (uint64_t tex = party_icon(m))
             dl->AddImage((ImTextureID)tex, P(cx + 15, y + 12), P(cx + 15 + is, y + 12 + is));
@@ -3364,10 +3462,10 @@ extern "C" void launcher_run(const char *root) {
     st.Colors[ImGuiCol_Header] = ImVec4(0, 0, 0, 0);
     st.Colors[ImGuiCol_HeaderHovered] = ImVec4(1, 1, 1, 0.08f);
     st.Colors[ImGuiCol_HeaderActive] = ImVec4(1, 1, 1, 0.14f);
-    st.Colors[ImGuiCol_NavCursor] = ImVec4(0.95f, 0.71f, 0.27f, 1);
+    st.Colors[ImGuiCol_NavCursor] = ImVec4(1.0f, 0.745f, 0.118f, 1);
     st.Colors[ImGuiCol_Button] = ImVec4(1, 1, 1, 0.07f);
-    st.Colors[ImGuiCol_ButtonHovered] = ImVec4(0.95f, 0.71f, 0.27f, 0.35f);
-    st.Colors[ImGuiCol_ButtonActive] = ImVec4(0.95f, 0.71f, 0.27f, 0.55f);
+    st.Colors[ImGuiCol_ButtonHovered] = ImVec4(1.0f, 0.745f, 0.118f, 0.35f);
+    st.Colors[ImGuiCol_ButtonActive] = ImVec4(1.0f, 0.745f, 0.118f, 0.55f);
     st.FrameRounding = st.WindowRounding = 10;
 #ifdef __APPLE__
     ImGui_ImplSDL3_InitForMetal(win);
@@ -3589,7 +3687,7 @@ extern "C" void launcher_run(const char *root) {
             dl->AddRectFilled(P(0, 0), P(W_, 64), IM_COL32(4, 10, 19, 150));
             dl->AddLine(P(0, 64), P(W_, 64), IM_COL32(255, 255, 255, 18), 1.2f * g_s);
             logo(dl, 26, 17, 30);
-            float lx = 64 + text(dl, F_H2, 20, 64, 32 - text_size(F_H2, 20, "ZA RECOMP").y / 2, C_TEXT, "ZA RECOMP").x;
+            float lx = 64 + text(dl, F_H2, 20, 64, 32 - text_size(F_H2, 20, "KILOUDE").y / 2, C_TEXT, "KILOUDE").x;
             text(dl, F_SMALL, 13, lx + 8, 32 - text_size(F_SMALL, 13, "v").y / 2 + 1, C_MUTED, LARECOMP_VERSION);
             const char *tab_names[N_TABS] = {TR("Play", "Jogar"), TR("Mods", "Mods"), TR("Saves", "Saves"),
                                              TR("Settings", "Configurações"), TR("About", "Sobre")};
@@ -3607,7 +3705,7 @@ extern "C" void launcher_run(const char *root) {
                 bool hot = item_hot();
                 ImGui::PopID();
                 if (cur) {
-                    dl->AddRectFilled(P(tx, 12), P(tx + tw, 52), IM_COL32(242, 181, 68, 40), 10 * g_s);
+                    dl->AddRectFilled(P(tx, 12), P(tx + tw, 52), IM_COL32(255, 190, 30, 40), 10 * g_s);
                     dl->AddRectFilled(P(tx + 10, 49), P(tx + tw - 10, 52), C_GOLD, 2 * g_s);
                 } else if (hot) dl->AddRectFilled(P(tx, 12), P(tx + tw, 52), IM_COL32(255, 255, 255, 18), 10 * g_s);
                 float th = text_size(F_LABEL, 15, tab_names[i]).y;
@@ -3630,7 +3728,7 @@ extern "C" void launcher_run(const char *root) {
                 bool hot = item_hot() && !busy;
                 if (hot) {
                     dl->AddCircleFilled(P(cx + cs / 2, cy + cs / 2), cs / 2 * g_s, IM_COL32(220, 70, 60, 200));
-                    ImGui::SetTooltip("%s", TR("Close ZA Recomp", "Fechar o ZA Recomp"));
+                    ImGui::SetTooltip("%s", TR("Close Kiloude", "Fechar o Kiloude"));
                 } else dl->AddCircleFilled(P(cx + cs / 2, cy + cs / 2), cs / 2 * g_s, IM_COL32(255, 255, 255, 18));
                 float a = 6, mx = cx + cs / 2, my = cy + cs / 2;
                 ImU32 xc = busy ? IM_COL32(159, 179, 194, 110) : hot ? C_TEXT : C_SOFT;
@@ -3734,7 +3832,7 @@ extern "C" void launcher_run(const char *root) {
                         if (i < step) icon(dl, IC_CHECK, x + 36, ly + 10, 20, C_GREEN);
                         else if (i == step) {
                             float t = (float)ImGui::GetTime() * 5;
-                            dl->AddCircle(P(x + 36, ly + 10), 8 * g_s, IM_COL32(255, 215, 122, 70), 24, 2 * g_s);
+                            dl->AddCircle(P(x + 36, ly + 10), 8 * g_s, IM_COL32(255, 214, 38, 70), 24, 2 * g_s);
                             dl->PathArcTo(P(x + 36, ly + 10), 8 * g_s, t, t + 1.8f, 12);
                             dl->PathStroke(C_GOLD_HI, 0, 2.2f * g_s);
                         } else dl->AddCircle(P(x + 36, ly + 10), 8 * g_s, C_MUTED, 24, 1.6f * g_s);
@@ -3753,15 +3851,15 @@ extern "C" void launcher_run(const char *root) {
                     bool mod_restart = rebuild && status == MOD_PATCH_RESTART;  // (a patch set changed after playing)
                     page_title(dl, x, 104, mod_code || mod_restart ? TR("A CODE MOD", "UM MOD DE CÓDIGO")
                                            : rebuild ? TR("AFTER AN UPDATE", "DEPOIS DE UMA ATUALIZAÇÃO") : TR("SET UP", "CONFIGURAÇÃO"),
-                               mod_restart ? TR("ZA Recomp needs a restart", "O ZA Recomp precisa reiniciar")
+                               mod_restart ? TR("Kiloude needs a restart", "O Kiloude precisa reiniciar")
                                : mod_code ? TR("A mod's code needs compiling", "O código de um mod precisa ser compilado")
                                : rebuild ? TR("The game code needs a rebuild", "O código do jogo precisa ser recompilado")
                                          : TR("Let's set the game up", "Vamos preparar o jogo"));
                     const char *what = mod_restart
                         ? TR("You turned a mod's code patches on or off after playing. The game code is compiled again "
-                             "with them, and that needs a fresh start of ZA Recomp: restart, then compile.",
+                             "with them, and that needs a fresh start of Kiloude: restart, then compile.",
                              "Você ativou ou desativou os patches de código de um mod depois de jogar. O código do jogo é "
-                             "compilado de novo com eles, e isso precisa que o ZA Recomp comece de novo: reinicie, e então "
+                             "compilado de novo com eles, e isso precisa que o Kiloude comece de novo: reinicie, e então "
                              "compile.")
                         : mod_code
                         ? TR("You turned on a code mod on the Mods page. Its code is compiled for your processor once "
@@ -3771,22 +3869,22 @@ extern "C" void launcher_run(const char *root) {
                              "uma vez (cerca de um minuto por mod), e o jogo começa com ele. Para jogar sem ele, desligue "
                              "o botão Código dele.")
                         : rebuild
-                        ? TR("This version of ZA Recomp builds the game's code a little differently. Your game files "
+                        ? TR("This version of Kiloude builds the game's code a little differently. Your game files "
                              "are already here: only the code is compiled again (a few minutes).",
-                             "Esta versão do ZA Recomp compila o código do jogo de um jeito um pouco diferente. Os seus "
+                             "Esta versão do Kiloude compila o código do jogo de um jeito um pouco diferente. Os seus "
                              "arquivos do jogo já estão aqui: só o código é compilado de novo (alguns minutos).")
                         : TR("Choose the folder with your own copy of Pokémon Legends Z-A, either way:\n"
                              "· the game extracted (exefs and romfs folders, as an emulator or your Switch extracts them): "
                              "no keys needed;\n"
                              "· or your dump: the base game (.xci / .nsp with your prod.keys, or .nup without keys), optionally the update "
                              "and the DLC (.nsp).\n"
-                             "You can also drop the folder on this window. The game isn't included with ZA Recomp.",
+                             "You can also drop the folder on this window. The game isn't included with Kiloude.",
                              "Escolha a pasta com a sua própria cópia de Pokémon Legends Z-A, de um destes jeitos:\n"
                              "· o jogo extraído (pastas exefs e romfs, como um emulador ou o seu Switch extraem): sem "
                              "precisar de keys;\n"
                              "· ou o seu dump: o jogo base (.xci / .nsp com o seu prod.keys, ou .nup sem keys), se quiser a atualização e a "
                              "DLC (.nsp).\n"
-                             "Também dá para arrastar a pasta para esta janela. O jogo não vem com o ZA Recomp.");
+                             "Também dá para arrastar a pasta para esta janela. O jogo não vem com o Kiloude.");
                     float ty = 196 + text(dl, F_BODY, 16, x, 196, C_SOFT, what, w).y + 22;
                     if (!rebuild) {
                         panel(dl, x, ty, w, 64, C_PANEL);
@@ -3883,7 +3981,7 @@ extern "C" void launcher_run(const char *root) {
                         float bx = x + ImGui::GetItemRectSize().x / g_s + 10;
                         profiles_prompt(g_s);
 #ifdef _WIN32
-                        std::string vl = std::string("ZA Recomp ") + tag_label(LARECOMP_VERSION, false) + "  ·  " +
+                        std::string vl = std::string("Kiloude ") + tag_label(LARECOMP_VERSION, false) + "  ·  " +
                                          TR("Change version", "Mudar de versão");
                         if (button("##versions", vl.c_str(), bx, ty + 68 + 12, 0, 34, BTN_SECONDARY))
                             ImGui::OpenPopup("##versions");
@@ -3951,7 +4049,7 @@ extern "C" void launcher_run(const char *root) {
                 snprintf(cnt, sizeof cnt, TR("%d of %d on", "%d de %d ativos"), mods_on_count(), (int)g_mods.size());
                 float cw = text_size(F_LABEL, 13, cnt).x + 24;
                 dl->AddRectFilled(P(x + ts.x + 14, y + ts.y / 2 - 13), P(x + ts.x + 14 + cw, y + ts.y / 2 + 13),
-                                  IM_COL32(63, 208, 201, 40), 13 * g_s);
+                                  IM_COL32(40, 226, 240, 40), 13 * g_s);
                 text(dl, F_LABEL, 13, x + ts.x + 26, y + ts.y / 2 - text_size(F_LABEL, 13, cnt).y / 2, IM_COL32(127, 230, 224, 255), cnt);
                 if (button("##openmods", TR("Open mods folder", "Abrir pasta de mods"), x + w - 220, y + 6, 220, 44, BTN_SECONDARY,
                            true, IC_FOLDER)) {
@@ -3987,7 +4085,7 @@ extern "C" void launcher_run(const char *root) {
                     g_o = ImVec2(o.x - 0, o.y);  // (row-local coordinates for the helpers)
                     cl->AddRectFilled(P(0, 0), P(rw, rh), m.on ? C_PANEL : IM_COL32(8, 19, 31, 170), 14 * g_s);
                     cl->AddRect(P(0, 0), P(rw, rh), C_LINE, 14 * g_s, 0, 1.2f * g_s);
-                    cl->AddRectFilled(P(12, 10), P(56, 54), m.on ? IM_COL32(63, 208, 201, 36) : IM_COL32(255, 255, 255, 16), 10 * g_s);
+                    cl->AddRectFilled(P(12, 10), P(56, 54), m.on ? IM_COL32(40, 226, 240, 36) : IM_COL32(255, 255, 255, 16), 10 * g_s);
                     std::string ini = m.name.substr(0, 2);
                     for (auto &c : ini) c = (char)toupper((unsigned char)c);
                     ImVec2 is = text_size(F_H2, 16, ini.c_str());
@@ -4079,12 +4177,12 @@ extern "C" void launcher_run(const char *root) {
                 {  // the dashed border
                     float seg = 14 * g_s, gap = 8 * g_s;
                     for (float px = a.x; px < b.x; px += seg + gap) {
-                        dl->AddLine(ImVec2(px, a.y), ImVec2(fminf(px + seg, b.x), a.y), IM_COL32(242, 181, 68, 130), 2 * g_s);
-                        dl->AddLine(ImVec2(px, b.y), ImVec2(fminf(px + seg, b.x), b.y), IM_COL32(242, 181, 68, 130), 2 * g_s);
+                        dl->AddLine(ImVec2(px, a.y), ImVec2(fminf(px + seg, b.x), a.y), IM_COL32(255, 190, 30, 130), 2 * g_s);
+                        dl->AddLine(ImVec2(px, b.y), ImVec2(fminf(px + seg, b.x), b.y), IM_COL32(255, 190, 30, 130), 2 * g_s);
                     }
                     for (float py = a.y; py < b.y; py += seg + gap) {
-                        dl->AddLine(ImVec2(a.x, py), ImVec2(a.x, fminf(py + seg, b.y)), IM_COL32(242, 181, 68, 130), 2 * g_s);
-                        dl->AddLine(ImVec2(b.x, py), ImVec2(b.x, fminf(py + seg, b.y)), IM_COL32(242, 181, 68, 130), 2 * g_s);
+                        dl->AddLine(ImVec2(a.x, py), ImVec2(a.x, fminf(py + seg, b.y)), IM_COL32(255, 190, 30, 130), 2 * g_s);
+                        dl->AddLine(ImVec2(b.x, py), ImVec2(b.x, fminf(py + seg, b.y)), IM_COL32(255, 190, 30, 130), 2 * g_s);
                     }
                 }
                 icon(dl, IC_UP_ARROW, x + 46, zy + 56, 30, C_GOLD);
@@ -4116,7 +4214,7 @@ extern "C" void launcher_run(const char *root) {
                 panel(dl, x, y, cw, h);
                 float ly = y + 22;
                 ly += text(dl, F_H1, 32, x + 26, ly, C_TEXT, TR("Saves", "Saves")).y + 10;
-                panel(dl, x + 26, ly, cw - 52, 96, IM_COL32(63, 208, 201, 26), IM_COL32(63, 208, 201, 90), 14);
+                panel(dl, x + 26, ly, cw - 52, 96, IM_COL32(40, 226, 240, 26), IM_COL32(40, 226, 240, 90), 14);
                 text(dl, F_SMALL, 12, x + 44, ly + 14, C_TEAL,
                      (std::string(TR("CURRENT SAVE  ·  PROFILE ", "SAVE ATUAL  ·  PERFIL ")) +
                       rt_profile_label(rt_profile(), g_pt)).c_str());
@@ -4134,7 +4232,7 @@ extern "C" void launcher_run(const char *root) {
                 if (button("##export", TR("Export (.zip)", "Exportar (.zip)"), bx, ly, 0, 46, BTN_SECONDARY, g_save_time != 0,
                            IC_DOWN_ARROW)) {
                     static std::string zip_name;  // (the dialog keeps the pointer: the profile's name in it)
-                    zip_name = rt_profile()[0] ? std::string("ZA Recomp save - ") + rt_profile() + ".zip" : "ZA Recomp save.zip";
+                    zip_name = rt_profile()[0] ? std::string("Kiloude save - ") + rt_profile() + ".zip" : "Kiloude save.zip";
                     SDL_ShowSaveFileDialog(picked_export, NULL, win, zip_f, 1, zip_name.c_str());
                 }
                 bx += ImGui::GetItemRectSize().x / g_s + 10;
@@ -4144,11 +4242,11 @@ extern "C" void launcher_run(const char *root) {
                 }
                 ly += 64;
                 const char *from = TR("Where from: a JKSV backup (modded Switch: JKSV/Pokémon Legends Z-A/...), a save from "
-                                      "an emulator or from another copy of ZA Recomp. Choose the folder holding the file "
+                                      "an emulator or from another copy of Kiloude. Choose the folder holding the file "
                                       "\"main\", or drop it (or a .zip) on this window. Your current save becomes a backup "
                                       "first, so nothing is lost. The save must be from the same game version or older.",
                                       "De onde: um backup do JKSV (Switch desbloqueado: JKSV/Pokémon Legends Z-A/...), um "
-                                      "save de emulador ou de outra cópia do ZA Recomp. Escolha a pasta com o arquivo "
+                                      "save de emulador ou de outra cópia do Kiloude. Escolha a pasta com o arquivo "
                                       "\"main\", ou arraste ela (ou um .zip) para esta janela. O save atual vira um backup "
                                       "antes, então nada se perde. O save precisa ser da mesma versão do jogo ou mais antiga.");
                 float fh = text_size(F_BODY, 14, from, cw - 92).y;
@@ -4213,7 +4311,7 @@ extern "C" void launcher_run(const char *root) {
                     where = std::string(TR("This profile's saves live in ", "Os saves deste perfil ficam em ")) + save_root();
                     bar = {C_TEAL, where.c_str()};
                 } else
-                    bar = {C_TEAL, TR("Saves live in the save folder next to ZA Recomp", "Os saves ficam na pasta save, ao lado do ZA Recomp")};
+                    bar = {C_TEAL, TR("Saves live in the save folder next to Kiloude", "Os saves ficam na pasta save, ao lado do Kiloude")};
                 if (back_key) g_tab = TAB_PLAY, g_focus_play = true;
             }
 
@@ -4243,27 +4341,29 @@ extern "C" void launcher_run(const char *root) {
             // ================= About
             if (g_tab == TAB_ABOUT) {
                 float x = 72, w = fminf(760, W_ - 144), y = 100;
-                y += text(dl, F_H1, 40, x, y, C_TEXT, "ZA Recomp").y + 4;
+                y += text(dl, F_H1, 40, x, y, C_TEXT, "Kiloude").y + 4;
                 y += text(dl, F_LABEL, 16, x, y, C_GOLD_HI,
                           (std::string(TR("Version ", "Versão ")) + tag_label(LARECOMP_VERSION, false)).c_str()).y + 18;
                 const char *about = TR("A native PC version of Pokémon Legends: Z-A made by static recompilation: the game's code is "
                                        "turned into native code for your PC, and the Switch's system and graphics are "
-                                       "rebuilt around it. Built on LAS Recomp by Peiikai and its contributors, with "
+                                       "rebuilt around it. Made from ZA Recomp by Hexveil404 and LAS Recomp by "
+                                       "Peiikai and their contributors (MIT licence), with "
                                        "Ryujinx as a reference.\n\nNo part of the game is included: you bring your own "
                                        "dump and keys. Pokémon and Nintendo Switch are trademarks of their owners; this "
                                        "project isn't affiliated with them.",
                                        "Uma versão nativa para PC de Pokémon Legends: Z-A feita por recompilação estática: o código "
                                        "do jogo vira código nativo para o seu PC, e o sistema e os gráficos do Switch são "
-                                       "refeitos em volta dele. Feito sobre o LAS Recomp, do Peiikai e colaboradores, com "
+                                       "refeitos em volta dele. Feito a partir do ZA Recomp, do Hexveil404, e do LAS "
+                                       "Recomp, do Peiikai, e colaboradores (licença MIT), com "
                                        "o Ryujinx como referência.\n\nNenhuma parte do jogo vem junto: você usa o seu "
                                        "próprio dump e as suas chaves. Pokémon e Nintendo Switch são marcas dos seus donos; "
                                        "este projeto não tem ligação com eles.");
                 y += text(dl, F_BODY, 16, x, y, C_SOFT, about, w).y + 26;
                 if (button("##gh", TR("Project page (GitHub)", "Página do projeto (GitHub)"), x, y, 0, 48, BTN_SECONDARY))
-                    SDL_OpenURL("https://github.com/Hexveil404/PokeZ-ARecomp");
+                    SDL_OpenURL("https://github.com/Harbor17-cmd/kiloude");
                 float bx2 = x + ImGui::GetItemRectSize().x / g_s + 12;
                 if (button("##issues", TR("Report a problem", "Relatar um problema"), bx2, y, 0, 48, BTN_SECONDARY))
-                    SDL_OpenURL("https://github.com/Hexveil404/PokeZ-ARecomp/issues");
+                    SDL_OpenURL("https://discord.gg/qrpV8UEfTd");
                 bx2 += ImGui::GetItemRectSize().x / g_s + 12;
                 if (button("##logs", TR("Open the logs folder", "Abrir a pasta de logs"), bx2, y, 0, 48, BTN_SECONDARY, true, IC_FOLDER))
                     reveal_folder("logs");
@@ -4382,12 +4482,12 @@ extern "C" void launcher_run(const char *root) {
                                                                                  tag_label(upd, false) + "?").c_str());
                             ImGui::PopFont();
                             if (upd_size > 0)
-                                ImGui::Text(TR("ZA Recomp downloads it (%.0f MB) from GitHub, replaces its program files and opens again.",
-                                               "O ZA Recomp baixa a versão nova (%.0f MB) do GitHub, troca os arquivos do programa e abre de novo."),
+                                ImGui::Text(TR("Kiloude downloads it (%.0f MB) from GitHub, replaces its program files and opens again.",
+                                               "O Kiloude baixa a versão nova (%.0f MB) do GitHub, troca os arquivos do programa e abre de novo."),
                                             upd_size / 1e6);
                             else
-                                ImGui::Text("%s", TR("ZA Recomp downloads it from GitHub, replaces its program files and opens again.",
-                                                     "O ZA Recomp baixa a versão nova do GitHub, troca os arquivos do programa e abre de novo."));
+                                ImGui::Text("%s", TR("Kiloude downloads it from GitHub, replaces its program files and opens again.",
+                                                     "O Kiloude baixa a versão nova do GitHub, troca os arquivos do programa e abre de novo."));
                             if (g_update_rebuild == 1) {  // (the release's notes: another game-code id)
                                 ImGui::Spacing();
                                 ImGui::TextColored(ImVec4(1, 0.72f, 0.4f, 1), "%s",
